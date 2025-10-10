@@ -165,16 +165,24 @@ const doctorProfile = async (req, res) => {
 
 const updateDoctorProfile = async (req, res) => {
   try {
-    const { docId, fees, address, available } = req.body;
+    const { docId, fees, address, available, about, name, degree } = req.body;
+    const updateData = { fees, address, available, about, name, degree };
+    
+    // Remove undefined fields (optional but cleaner)
+    Object.keys(updateData).forEach(
+      (key) => updateData[key] === undefined && delete updateData[key]
+    );
 
-    await doctorModel.findByIdAndUpdate(docId, { fees, address, available });
+    await doctorModel.findByIdAndUpdate(docId, updateData, { new: true });
 
-    res.json({ success: true, message: "Profile Updated" });
+    const updatedProfile = await doctorModel.findById(docId).select("-password");
+
+    res.json({ success: true, message: "Profile Updated", profileData: updatedProfile });
   } catch (error) {
-    console.log("Error in doctorDashboard:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
 
 export {
   changeAvailability,
